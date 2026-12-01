@@ -2477,6 +2477,7 @@ body.display-panel-open .app-version-badge { display: none; }
 .book-section { position: relative; }
 
 .pad-panel { display: none; }
+.picker-switch { display: none; }
 
 /*
   數字模式不能用 display:none 隱藏滾輪：隱藏的元素捲動位置會歸零，
@@ -2496,8 +2497,9 @@ body.picker-pad .pad-panel {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   grid-template-rows: repeat(3, 1fr);
-  gap: 4px;
-  height: 222px;
+  gap: 6px;
+  height: clamp(196px, calc(100vh - 470px), 360px);
+  height: clamp(196px, calc(100dvh - 470px), 360px);
   max-width: 520px;
   margin: 2px auto 0;
   padding: 6px 4px;
@@ -2539,35 +2541,8 @@ body.picker-pad .pad-panel {
 
 .pad-key-confirm:active { background: var(--strong-bg); opacity: .85; }
 
-.pad-float {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  z-index: 30;
-  transform: translate(-50%, -50%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: min(60%, 200px);
-  height: 33.333%;
-  overflow: hidden;
-  border: 1px solid var(--border-color);
-  border-radius: 16px;
-  background: var(--card-bg);
-  color: var(--text-main);
-  box-shadow: var(--shadow);
-  font-size: 24px;
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 3px;
-  line-height: 1;
-}
-
-.pad-float.hidden { display: none; }
-
-.pad-float.is-invalid {
-  color: var(--pad-warn, #d93025);
-  animation: pad-shake 300ms ease;
+.pad-display {
+  display: none;
 }
 
 body[data-theme="dark"],
@@ -2576,16 +2551,6 @@ body[data-theme="warm"],
 body[data-theme="black"],
 body[data-theme="amber"],
 body[data-theme="contrast"] { --pad-warn: #ff6b5e; }
-
-@keyframes pad-shake {
-  0%, 100% { transform: translate(-50%, -50%); }
-  25% { transform: translate(calc(-50% - 6px), -50%); }
-  75% { transform: translate(calc(-50% + 6px), -50%); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pad-float.is-invalid { animation: none; }
-}
 
 /* 顯示設定面板：選歌方式 */
 .display-mode-row {
@@ -2815,4 +2780,190 @@ body.picker-pad .hymn-card.other-song-reading #hymnTitle {
 
 .hymn-lyrics .lyrics-para + .lyrics-para {
   margin-top: calc(var(--lyrics-line-height, 1.9) * var(--lyrics-para-gap, 1) * 1em);
+}
+
+
+/* =========================================================
+   v2.9.0｜數字鍵盤模式首頁
+   - 歌本改為文字按鈕（4＋3 兩排），空間讓給數字鍵盤
+   - 輸入的數字改為鍵盤上方固定一列（取代浮動視窗）
+   - 兩種選歌方式皆可在首頁切換到另一種
+   滾輪模式不受影響。
+========================================================= */
+
+/* 歌本：文字按鈕 */
+body.picker-pad .book-section {
+  padding: 10px;
+  overflow: visible;
+}
+
+body.picker-pad .book-list {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 6px;
+  padding: 0 !important;
+  overflow: visible;
+  scroll-snap-type: none;
+  touch-action: manipulation;
+}
+
+body.picker-pad .book-button {
+  flex: none !important;
+  width: auto;
+  min-width: 0;
+  min-height: 46px !important;
+  padding: 6px 2px !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 12px;
+  background: var(--button-bg) !important;
+  color: var(--text-main);
+  opacity: 1;
+  transform: none;
+  scroll-snap-align: none;
+  cursor: pointer;
+}
+
+body.picker-pad .book-button:active { transform: scale(.97); }
+
+body.picker-pad .book-button.active {
+  border-color: transparent !important;
+  background: var(--strong-bg) !important;
+  color: var(--strong-text);
+  transform: none;
+}
+
+body.picker-pad .book-cover { display: none !important; }
+
+body.picker-pad .book-name,
+body.picker-pad .book-button:not(.active) .book-name {
+  margin: 0;
+  opacity: 1;
+  color: inherit;
+  font-size: clamp(12px, 3.6vw, 14px) !important;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* 數字區：固定顯示列＋大鍵盤 */
+body.picker-pad .number-section {
+  margin-top: 10px;
+  padding: 10px 10px 8px;
+}
+
+body.picker-pad .pad-display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 520px;
+  height: 54px;
+  margin: 0 auto 4px;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: var(--soft-bg);
+  color: var(--text-main);
+  font-size: 32px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 4px;
+  line-height: 1;
+}
+
+body.picker-pad .pad-display.is-empty { color: var(--text-soft); }
+
+body.picker-pad .pad-display.is-invalid {
+  color: var(--pad-warn, #d93025);
+  animation: pad-shake-x 300ms ease;
+}
+
+@keyframes pad-shake-x {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.picker-pad .pad-display.is-invalid { animation: none; }
+}
+
+/* 切換選歌方式：首頁一行小字按鈕（兩種模式都顯示） */
+.number-section .picker-switch {
+  display: block;
+  margin: 4px auto 0;
+  padding: 8px 16px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.number-section .picker-switch:active { opacity: .6; }
+
+/* =========================================================
+   v2.9.0｜歌詞對齊
+========================================================= */
+html[data-lyrics-align="center"] .hymn-lyrics .lyrics-para { text-align: center; }
+
+html.lyrics-justify .hymn-lyrics .lyrics-para {
+  text-align: justify;
+  text-align-last: left;
+}
+
+html.lyrics-justify[data-lyrics-align="center"] .hymn-lyrics .lyrics-para {
+  text-align-last: center;
+}
+
+.display-switch {
+  position: relative;
+  width: 48px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--soft-bg);
+  cursor: pointer;
+  justify-self: end;
+}
+
+.display-switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  transition: transform 140ms ease;
+}
+
+.display-switch[aria-checked="true"] { background: var(--strong-bg); }
+
+.display-switch[aria-checked="true"]::after {
+  background: var(--strong-text);
+  transform: translateX(20px);
+}
+
+.display-align-btn {
+  min-height: 38px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.display-align-btn[aria-pressed="true"] {
+  background: var(--strong-bg);
+  color: var(--strong-text);
 }

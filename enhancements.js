@@ -705,6 +705,14 @@ function setupDesktopBookDrag() {
     event => {
 
       /*
+        v2.9.0：數字鍵盤模式的歌本是格狀文字按鈕，不需要拖曳；
+        否則滑鼠按下時會被攔截（pointer capture），點不到按鈕。
+      */
+      if (document.body.classList.contains("picker-pad")) {
+        return;
+      }
+
+      /*
         滑鼠左鍵、觸控筆可拖。
         手機觸控仍交給原本的原生水平捲動。
       */
@@ -1458,6 +1466,11 @@ function setupDesktopBookCarouselV8() {
   bookList.addEventListener(
     "pointerdown",
     event => {
+
+      // v2.9.0：數字鍵盤模式的歌本不拖曳（同 v7 處理）
+      if (document.body.classList.contains("picker-pad")) {
+        return;
+      }
 
       if (
         event.pointerType === "touch" ||
@@ -2421,7 +2434,7 @@ function setupLyricsSwipeV13() {
 function setupAppVersionV20(){
   let el=document.getElementById("appVersionBadge");
   if(!el){el=document.createElement("div");el.id="appVersionBadge";el.className="app-version-badge";document.body.appendChild(el);}
-  el.textContent="Hymnal JC · v2.8.1";
+  el.textContent="Hymnal JC · v2.9.0";
 }
 
 document.addEventListener("DOMContentLoaded",()=>{
@@ -2490,6 +2503,12 @@ const LYRICS_GAP_MIN = 0;
 const LYRICS_GAP_MAX = 2;
 let lyricsSpacingValue = LYRICS_SPACING_DEFAULT;
 let lyricsParaGap = 1;
+const LYRICS_ALIGN_KEY = "hymnalLyricsAlign";
+const LYRICS_JUSTIFY_KEY = "hymnalLyricsJustify";
+let lyricsAlign = "left";
+let lyricsJustify = false;
+let displayAlignButtons = [];
+let displayJustifySwitch = null;
 let displaySpacingSlider = null;
 let displaySpacingValue = null;
 let displayGapSlider = null;
@@ -2510,6 +2529,23 @@ function formatLyricsSpacing(value) {
 function applyLyricsParaGap(value) {
   lyricsParaGap = value;
   document.documentElement.style.setProperty("--lyrics-para-gap", String(value));
+}
+
+function applyLyricsAlign(align) {
+  lyricsAlign = align === "center" ? "center" : "left";
+  document.documentElement.setAttribute("data-lyrics-align", lyricsAlign);
+}
+
+function applyLyricsJustify(on) {
+  lyricsJustify = !!on;
+  document.documentElement.classList.toggle("lyrics-justify", lyricsJustify);
+}
+
+function loadLyricsAlignment() {
+  try {
+    applyLyricsAlign(localStorage.getItem(LYRICS_ALIGN_KEY));
+    applyLyricsJustify(localStorage.getItem(LYRICS_JUSTIFY_KEY) === "1");
+  } catch (error) { /* 忽略 */ }
 }
 
 function loadLyricsSpacingAndGap() {
@@ -2575,6 +2611,12 @@ function refreshDisplayPanel() {
   if (displaySpacingSlider) {
     displaySpacingSlider.value = String(lyricsSpacingValue);
     displaySpacingValue.textContent = formatLyricsSpacing(lyricsSpacingValue);
+  }
+  displayAlignButtons.forEach(btn => {
+    btn.setAttribute("aria-pressed", btn.dataset.align === lyricsAlign ? "true" : "false");
+  });
+  if (displayJustifySwitch) {
+    displayJustifySwitch.setAttribute("aria-checked", lyricsJustify ? "true" : "false");
   }
   if (displayGapSlider) {
     displayGapSlider.value = String(lyricsParaGap);
@@ -2744,6 +2786,47 @@ function buildDisplayPanel() {
   displayGapSlider = gapSlider.input;
   displayGapValue = gapSlider.value;
 
+  // v2.9.0：對齊（靠左／置中）與兩端對齊開關
+  const alignRow = document.createElement("div");
+  alignRow.className = "display-mode-row";
+  const alignLabel = document.createElement("span");
+  alignLabel.textContent = "對齊";
+  const alignSwitch = document.createElement("div");
+  alignSwitch.className = "display-mode-switch";
+  displayAlignButtons = [["left", "靠左"], ["center", "置中"]].map(([value, text]) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "display-align-btn";
+    btn.dataset.align = value;
+    btn.textContent = text;
+    btn.addEventListener("click", () => {
+      applyLyricsAlign(value);
+      try { localStorage.setItem(LYRICS_ALIGN_KEY, value); } catch (error) { /* 忽略 */ }
+      refreshDisplayPanel();
+    });
+    alignSwitch.appendChild(btn);
+    return btn;
+  });
+  alignRow.append(alignLabel, alignSwitch);
+  displayPanelEl.appendChild(alignRow);
+
+  const justifyRow = document.createElement("div");
+  justifyRow.className = "display-mode-row";
+  const justifyLabel = document.createElement("span");
+  justifyLabel.textContent = "兩端對齊";
+  displayJustifySwitch = document.createElement("button");
+  displayJustifySwitch.type = "button";
+  displayJustifySwitch.className = "display-switch";
+  displayJustifySwitch.setAttribute("role", "switch");
+  displayJustifySwitch.setAttribute("aria-label", "兩端對齊");
+  displayJustifySwitch.addEventListener("click", () => {
+    applyLyricsJustify(!lyricsJustify);
+    try { localStorage.setItem(LYRICS_JUSTIFY_KEY, lyricsJustify ? "1" : "0"); } catch (error) { /* 忽略 */ }
+    refreshDisplayPanel();
+  });
+  justifyRow.append(justifyLabel, displayJustifySwitch);
+  displayPanelEl.appendChild(justifyRow);
+
   const reset = document.createElement("button");
   reset.type = "button";
   reset.className = "display-reset";
@@ -2753,6 +2836,12 @@ function buildDisplayPanel() {
     document.documentElement.style.removeProperty("--lyrics-line-height");
     document.documentElement.style.removeProperty("--lyrics-letter-spacing");
     document.documentElement.style.removeProperty("--lyrics-para-gap");
+    applyLyricsAlign("left");
+    applyLyricsJustify(false);
+    try {
+      localStorage.removeItem(LYRICS_ALIGN_KEY);
+      localStorage.removeItem(LYRICS_JUSTIFY_KEY);
+    } catch (error) { /* 忽略 */ }
     lyricsSpacingValue = LYRICS_SPACING_DEFAULT;
     lyricsParaGap = 1;
     try {
@@ -2802,6 +2891,7 @@ function toggleDisplayPanel() {
 function setupDisplayPanelV250() {
   loadLyricsLineHeight();
   loadLyricsSpacingAndGap();
+  loadLyricsAlignment();
 
   // 歌詞標題列：固定在上方，往下捲動時仍看得到。
   const top = document.querySelector(".hymn-top");
@@ -2834,9 +2924,11 @@ document.addEventListener("DOMContentLoaded", setupDisplayPanelV250);
 ========================================================= */
 
 const PICKER_MODE_KEY = "hymnalPickerMode";
+const PICKER_MIGRATE_KEY = "hymnalPickerMigrated290";
 const PAD_MAX_DIGITS = 4;
 
-let pickerMode = "wheel";
+let pickerMode = "pad";
+let pickerSwitchEl = null;
 let padDigits = "";
 let padFloatEl = null;
 let padPanelEl = null;
@@ -2846,18 +2938,8 @@ let wheelHelpText = "";
 function renderPadFloat() {
   if (!padFloatEl) return;
   padFloatEl.classList.remove("is-invalid");
-  if (padDigits) {
-    padFloatEl.textContent = padDigits;
-    padFloatEl.classList.remove("hidden");
-    // 浮動視窗高度為歌本區的 1/3，數字大小隨視窗高度調整，避免太小或被裁切。
-    const height = padFloatEl.offsetHeight;
-    if (height) {
-      padFloatEl.style.fontSize = `${Math.max(18, Math.min(52, Math.round(height * 0.46)))}px`;
-    }
-  } else {
-    padFloatEl.textContent = "";
-    padFloatEl.classList.add("hidden");
-  }
+  padFloatEl.classList.toggle("is-empty", !padDigits);
+  padFloatEl.textContent = padDigits || "—";
 }
 
 function clearPad() {
@@ -2902,11 +2984,28 @@ function setPickerMode(mode) {
     padHelpEl.textContent = pickerMode === "pad" ? "輸入歌號後按 ✓ 開啟" : wheelHelpText;
   }
 
+  if (pickerSwitchEl) {
+    pickerSwitchEl.textContent = pickerMode === "pad" ? "改用滾輪選號" : "改用數字鍵盤";
+  }
+
   try { localStorage.setItem(PICKER_MODE_KEY, pickerMode); } catch (error) { /* 忽略 */ }
+
+  if (pickerMode === "wheel") {
+    // 歌本在數字模式是格狀、滾輪模式是橫向轉盤：回到滾輪時重新置中，並讓歌詞卡片與滾輪一致。
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (typeof centerBookButton === "function") centerBookButton(selectedBook, "auto");
+      if (typeof scheduleHymnUpdate === "function") scheduleHymnUpdate();
+    }));
+  } else if (typeof bookCarouselIgnoreScroll !== "undefined") {
+    // 版面改成格狀時的捲動歸零不是使用者操作，避免被當成選了別本。
+    bookCarouselIgnoreScroll = true;
+    setTimeout(() => { bookCarouselIgnoreScroll = false; }, 400);
+  }
 }
 
 function setupNumberPadV260() {
-  padFloatEl = document.getElementById("padFloat");
+  padFloatEl = document.getElementById("padDisplay");
+  pickerSwitchEl = document.getElementById("pickerSwitch");
   padPanelEl = document.getElementById("padPanel");
   padHelpEl = document.getElementById("wheelHelp");
   if (!padFloatEl || !padPanelEl) return;
@@ -2918,12 +3017,12 @@ function setupNumberPadV260() {
     if (key) padPress(key.dataset.key);
   });
 
-  // 點鍵盤以外的任何地方（含浮動視窗本身）：清空並收起。
-  document.addEventListener("pointerdown", event => {
-    if (!padDigits) return;
-    if (event.target.closest && event.target.closest("#padPanel")) return;
-    clearPad();
-  });
+  if (pickerSwitchEl) {
+    pickerSwitchEl.addEventListener("click", () => {
+      setPickerMode(pickerMode === "pad" ? "wheel" : "pad");
+      if (typeof refreshDisplayPanel === "function" && displayPanelEl) refreshDisplayPanel();
+    });
+  }
 
   // 切換歌本時清空，因為原本輸入的歌號不再適用。
   if (typeof selectBook === "function") {
@@ -2934,8 +3033,17 @@ function setupNumberPadV260() {
     };
   }
 
-  let saved = "wheel";
-  try { saved = localStorage.getItem(PICKER_MODE_KEY) || "wheel"; } catch (error) { /* 忽略 */ }
+  // v2.9.0：預設改為數字鍵盤，所有人第一次載入都轉成數字鍵盤（只轉一次）；
+  // 之後使用者自己切回滾輪就維持滾輪。
+  let saved = "pad";
+  try {
+    if (!localStorage.getItem(PICKER_MIGRATE_KEY)) {
+      localStorage.setItem(PICKER_MIGRATE_KEY, "1");
+      localStorage.setItem(PICKER_MODE_KEY, "pad");
+    } else {
+      saved = localStorage.getItem(PICKER_MODE_KEY) || "pad";
+    }
+  } catch (error) { /* 忽略 */ }
   setPickerMode(saved);
 }
 

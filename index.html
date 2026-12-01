@@ -17,6 +17,18 @@
 </head>
 
 <body>
+  <script>
+    // v2.9.0：預設為數字鍵盤；及早套用，避免先閃出滾輪版面。
+    try {
+      var pickerSaved = localStorage.getItem("hymnalPickerMode");
+      var pickerMigrated = localStorage.getItem("hymnalPickerMigrated290");
+      if (!pickerMigrated || pickerSaved !== "wheel") {
+        document.body.classList.add("picker-pad");
+      }
+    } catch (error) {
+      document.body.classList.add("picker-pad");
+    }
+  </script>
   <div class="app">
 
     <header class="header">
@@ -46,12 +58,6 @@
     <section class="book-section" aria-label="選擇詩歌本">
       <div id="bookList" class="book-list"></div>
 
-      <div
-        id="padFloat"
-        class="pad-float hidden"
-        role="status"
-        aria-live="polite"
-      ></div>
     </section>
 
 
@@ -120,6 +126,14 @@
       </div>
 
       <div
+        id="padDisplay"
+        class="pad-display"
+        role="status"
+        aria-live="polite"
+        aria-label="輸入的歌號"
+      >—</div>
+
+      <div
         id="padPanel"
         class="pad-panel"
         role="group"
@@ -142,6 +156,8 @@
       </div>
 
       <div id="wheelHelp" class="wheel-help">上下滑動數字選歌</div>
+
+      <button id="pickerSwitch" class="picker-switch" type="button">改用滾輪選號</button>
     </section>
 
     <section class="search-section" aria-label="搜尋詩歌">
