@@ -2967,3 +2967,74 @@ html.lyrics-justify[data-lyrics-align="center"] .hymn-lyrics .lyrics-para {
   background: var(--strong-bg);
   color: var(--strong-text);
 }
+
+
+/* =========================================================
+   v2.9.1｜滾輪模式：歌本與詩歌標題置中（手機與網頁）
+   版面與數字鍵盤閱讀頁一致：第一行「歌本・歌號」置中、第二行歌名置中，
+   設定按鈕留在右上角。數字鍵盤模式不受影響（另有 body.picker-pad 規則）。
+========================================================= */
+body:not(.picker-pad) .hymn-top {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+  text-align: center;
+  padding-top: max(0.3rem, env(safe-area-inset-top)) !important;
+  padding-bottom: 0.35rem !important;
+}
+
+body:not(.picker-pad) .hymn-top #hymnBook,
+body:not(.picker-pad) .hymn-top-preview .hymn-book {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 36px;
+  margin: 0 !important;
+}
+
+body:not(.picker-pad) .hymn-top-preview .hymn-meta { display: block; }
+
+body:not(.picker-pad) .hymn-top #hymnTitle,
+body:not(.picker-pad) .hymn-top-preview .hymn-title {
+  width: 100% !important;
+  text-align: center;
+}
+
+body:not(.picker-pad) .hymn-top .display-button {
+  position: absolute;
+  top: max(0.3rem, env(safe-area-inset-top));
+  right: 0;
+  margin: 0;
+  height: 36px;
+  min-height: 36px;
+}
+
+/* 其他詩歌（沒有歌本列）：歌名置中，左右各留出按鈕寬度，避免壓到設定按鈕 */
+body:not(.picker-pad) .hymn-card.other-song-reading .hymn-top {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+}
+
+body:not(.picker-pad) .hymn-card.other-song-reading #hymnBook {
+  display: none !important;
+}
+
+body:not(.picker-pad) .hymn-card.other-song-reading #hymnTitle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 52px !important;
+  text-align: center;
+  text-wrap: balance;
+}
+
+body:not(.picker-pad) .hymn-card.other-song-reading .hymn-top .display-button {
+  position: absolute;
+  top: max(0.3rem, env(safe-area-inset-top));
+  right: 0;
+}
