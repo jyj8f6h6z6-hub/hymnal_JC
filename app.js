@@ -1854,7 +1854,7 @@ function showHymn(
   const hymnSourceEl = document.getElementById("hymnSource");
   if (hymnSourceEl) {
     const sourceText = hymn.source ? String(hymn.source).trim() : "";
-    hymnSourceEl.textContent = sourceText ? `出處：${sourceText}` : "";
+    hymnSourceEl.textContent = sourceText;
     hymnSourceEl.classList.toggle("hidden", !sourceText);
   }
 

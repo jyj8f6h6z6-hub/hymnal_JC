@@ -2321,7 +2321,7 @@ function setupLyricsSwipeV13() {
     if(h.source && String(h.source).trim()) {
       const src=document.createElement("div");
       src.className="hymn-source";
-      src.textContent=`出處：${String(h.source).trim()}`;
+      src.textContent=String(h.source).trim();
       top.appendChild(src);
     }
     page.append(top,lyrics);
@@ -2440,7 +2440,7 @@ function setupLyricsSwipeV13() {
 function setupAppVersionV20(){
   let el=document.getElementById("appVersionBadge");
   if(!el){el=document.createElement("div");el.id="appVersionBadge";el.className="app-version-badge";document.body.appendChild(el);}
-  el.textContent="Hymnal JC · v2.10.0";
+  el.textContent="Hymnal JC · v2.10.1";
 }
 
 document.addEventListener("DOMContentLoaded",()=>{
