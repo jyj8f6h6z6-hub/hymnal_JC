@@ -1850,6 +1850,14 @@ function showHymn(
       ? String(hymn.title).trim()
       : "未命名詩歌";
 
+  // v2.10.0：其他詩歌顯示出處（hymns.js 的 source 欄位，沒填就不顯示）
+  const hymnSourceEl = document.getElementById("hymnSource");
+  if (hymnSourceEl) {
+    const sourceText = hymn.source ? String(hymn.source).trim() : "";
+    hymnSourceEl.textContent = sourceText ? `出處：${sourceText}` : "";
+    hymnSourceEl.classList.toggle("hidden", !sourceText);
+  }
+
   /*
     首數已併入左側簡寫，例如「補．2」，
     不再另外顯示「第 2 首」。

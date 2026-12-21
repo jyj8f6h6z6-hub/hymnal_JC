@@ -3038,3 +3038,15 @@ body:not(.picker-pad) .hymn-card.other-song-reading .hymn-top .display-button {
   top: max(0.3rem, env(safe-area-inset-top));
   right: 0;
 }
+
+
+/* v2.10.0：其他詩歌出處（歌名下方小字） */
+.hymn-source {
+  margin-top: 2px;
+  padding: 0 52px;
+  text-align: center;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+.hymn-source.hidden { display: none; }

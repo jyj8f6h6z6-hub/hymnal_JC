@@ -2318,6 +2318,12 @@ function setupLyricsSwipeV13() {
     if(fs) lyrics.style.setProperty("--lyrics-font-size",fs);
 
     top.append(meta,title);
+    if(h.source && String(h.source).trim()) {
+      const src=document.createElement("div");
+      src.className="hymn-source";
+      src.textContent=`出處：${String(h.source).trim()}`;
+      top.appendChild(src);
+    }
     page.append(top,lyrics);
     return page;
   }
@@ -2434,7 +2440,7 @@ function setupLyricsSwipeV13() {
 function setupAppVersionV20(){
   let el=document.getElementById("appVersionBadge");
   if(!el){el=document.createElement("div");el.id="appVersionBadge";el.className="app-version-badge";document.body.appendChild(el);}
-  el.textContent="Hymnal JC · v2.9.1";
+  el.textContent="Hymnal JC · v2.10.0";
 }
 
 document.addEventListener("DOMContentLoaded",()=>{
