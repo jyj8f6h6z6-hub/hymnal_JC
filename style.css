@@ -3050,3 +3050,94 @@ body:not(.picker-pad) .hymn-card.other-song-reading .hymn-top .display-button {
   color: var(--text-muted);
 }
 .hymn-source.hidden { display: none; }
+
+
+/* v2.11.0：其他詩歌目錄（分類列＋詩歌列） */
+.search-results.other-browse {
+  max-height: calc(100vh - 300px);
+  max-height: calc(100dvh - 300px);
+  min-height: 240px;
+}
+.search-results.other-browse .search-result,
+.search-result.other-browse-row {
+  display: block;
+  min-height: 0;
+}
+.other-row-source {
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  margin-bottom: 2px;
+}
+.other-row-preview {
+  margin-top: 3px;
+  color: var(--text-soft, var(--text-muted));
+  font-size: 13.5px;
+  line-height: 1.45;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.search-results.other-browse .other-category-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 54px;
+}
+.other-category-name {
+  font-size: 17px;
+  font-weight: 850;
+  color: var(--text-main);
+}
+.other-category-count {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.other-browse-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 2px 6px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--card-bg, var(--button-bg));
+}
+.other-browse-back {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  padding: 6px 8px 6px 2px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.other-browse-title {
+  flex: 1;
+  text-align: center;
+  padding-right: 60px;
+  font-size: 17px;
+  font-weight: 850;
+  color: var(--text-main);
+}
+
+/* v2.11.0：避免單行預覽把列撐寬 */
+.search-results.other-browse { overflow-x: hidden; }
+.search-results.other-browse .search-result {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+.search-results.other-browse .other-row-preview,
+.search-results.other-browse .search-result-title,
+.search-results.other-browse .other-row-source { max-width: 100%; }
+.search-results.other-browse .other-category-row .other-category-name { min-width: 0; }

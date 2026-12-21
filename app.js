@@ -2534,6 +2534,7 @@ function clearSearchResults() {
   if (searchResults) {
     searchResults.innerHTML = "";
     searchResults.classList.add("hidden");
+    searchResults.classList.remove("other-browse");
   }
 
   if (searchSummary) {
@@ -2544,6 +2545,200 @@ function clearSearchResults() {
   if (searchClear) {
     searchClear.classList.add("hidden");
   }
+
+  // v2.11.0：其他詩歌沒有搜尋字時，顯示分類目錄
+  if (isOtherSongsBook()) {
+    renderOtherBrowse();
+  }
+
+}
+
+
+/* =========================================================
+   v2.11.0｜其他詩歌目錄
+   第一層：分類列（依 source 開頭）＋ 沒有出處的詩歌（依歌名注音）
+   第二層：該分類的詩歌（依期別／年份，同期再依歌名注音）
+========================================================= */
+
+const OTHER_CATEGORY_ORDER = ["職事文摘", "全時間訓練", "唱詩人"];
+const OTHER_CATEGORY_LABEL = { "全時間訓練": "全時間訓練畢業詩歌" };
+let otherBrowseCategory = null;
+
+const zhCollator = (() => {
+  try {
+    return new Intl.Collator("zh-Hant-u-co-zhuyin");
+  } catch (error) {
+    return new Intl.Collator("zh-Hant");
+  }
+})();
+
+function cnNumberToInt(text) {
+  const digits = { "零": 0, "〇": 0, "一": 1, "二": 2, "兩": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9 };
+  const str = String(text || "").trim();
+  if (/^\d+$/.test(str)) return Number(str);
+  if (str === "十") return 10;
+  const tenIndex = str.indexOf("十");
+  if (tenIndex === -1) return digits[str] ?? 0;
+  const tens = tenIndex === 0 ? 1 : (digits[str.slice(0, tenIndex)] ?? 0);
+  const ones = str.length > tenIndex + 1 ? (digits[str.slice(tenIndex + 1)] ?? 0) : 0;
+  return tens * 10 + ones;
+}
+
+function parseOtherSource(source) {
+  const text = String(source || "").trim();
+  if (!text) return null;
+  const known = OTHER_CATEGORY_ORDER.find(name => text.startsWith(name));
+  let category = known;
+  if (!category) {
+    const lead = text.match(/^[^\d第]+/);
+    category = lead ? lead[0].trim() : text;
+  }
+  const rest = text.slice(category.length).trim();
+  let sortKey = [0, 0];
+  let label = rest;
+  const volume = rest.match(/第(.+?)卷第(.+?)期/);
+  const grad = rest.match(/(\d{4})年\s*(夏|冬)季/);
+  if (volume) {
+    sortKey = [cnNumberToInt(volume[1]), cnNumberToInt(volume[2])];
+  } else if (grad) {
+    sortKey = [Number(grad[1]), grad[2] === "夏" ? 0 : 1];
+    label = `${grad[1]}年 ${grad[2]}季`;
+  } else {
+    label = rest.replace("畢業詩歌", "").trim();
+  }
+  return { category, label: label || text, sortKey, full: text };
+}
+
+function otherLyricsPreview(hymn) {
+  const lines = cleanLyrics(hymn).split("\n").map(line => line.trim()).filter(Boolean);
+  const picked = [];
+  for (const line of lines) {
+    if (/^\d+$/.test(line)) continue;
+    if (line.length <= 14 && (/\d\s*\/\s*\d/.test(line) || /^[A-Ga-g][#b♯♭]?\s*(大調|小調)?\s*$/.test(line))) continue;
+    picked.push(line.replace(/^\d+\s*/, ""));
+    if (picked.length >= 3) break;
+  }
+  return picked.join(" ");
+}
+
+function getOtherSongs() {
+  return hymns
+    .filter(hymn => Number(hymn.book) === 7)
+    .map(hymn => ({ hymn, info: parseOtherSource(hymn.source), title: String(hymn.title || "未命名詩歌").trim() }));
+}
+
+function makeOtherSongButton(item, options = {}) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "search-result search-result-other-song other-browse-row";
+
+  if (options.label) {
+    const label = document.createElement("div");
+    label.className = "other-row-source";
+    label.textContent = options.label;
+    button.appendChild(label);
+  }
+
+  const title = document.createElement("div");
+  title.className = "search-result-title";
+  title.textContent = item.title;
+  button.appendChild(title);
+
+  const preview = otherLyricsPreview(item.hymn);
+  if (preview) {
+    const line = document.createElement("div");
+    line.className = "other-row-preview";
+    line.textContent = preview;
+    button.appendChild(line);
+  }
+
+  button.addEventListener("click", () => openSearchResult(item.hymn));
+  return button;
+}
+
+function renderOtherBrowse() {
+
+  if (!searchResults) return;
+
+  const songs = getOtherSongs();
+  searchResults.innerHTML = "";
+  searchResults.classList.remove("hidden");
+  searchResults.classList.add("other-browse");
+  if (searchSummary) {
+    searchSummary.textContent = "";
+    searchSummary.classList.add("hidden");
+  }
+  if (emptyState) emptyState.classList.add("hidden");
+
+  const categories = new Map();
+  for (const name of OTHER_CATEGORY_ORDER) categories.set(name, []);
+  for (const item of songs) {
+    if (!item.info) continue;
+    if (!categories.has(item.info.category)) categories.set(item.info.category, []);
+    categories.get(item.info.category).push(item);
+  }
+
+  if (otherBrowseCategory && !(categories.get(otherBrowseCategory) || []).length) {
+    otherBrowseCategory = null;
+  }
+
+  /* 第二層：單一分類 */
+  if (otherBrowseCategory) {
+    const list = categories.get(otherBrowseCategory).slice().sort((a, b) =>
+      a.info.sortKey[0] - b.info.sortKey[0] ||
+      a.info.sortKey[1] - b.info.sortKey[1] ||
+      zhCollator.compare(a.info.label, b.info.label) ||
+      zhCollator.compare(a.title, b.title)
+    );
+
+    const header = document.createElement("div");
+    header.className = "other-browse-header";
+    const back = document.createElement("button");
+    back.type = "button";
+    back.className = "other-browse-back";
+    back.textContent = "‹ 其他詩歌";
+    back.addEventListener("click", () => {
+      otherBrowseCategory = null;
+      renderOtherBrowse();
+      searchResults.scrollTop = 0;
+    });
+    const name = document.createElement("div");
+    name.className = "other-browse-title";
+    name.textContent = OTHER_CATEGORY_LABEL[otherBrowseCategory] || otherBrowseCategory;
+    header.append(back, name);
+    searchResults.appendChild(header);
+
+    for (const item of list) {
+      searchResults.appendChild(makeOtherSongButton(item, { label: item.info.label }));
+    }
+    return;
+  }
+
+  /* 第一層：分類列＋沒有出處的詩歌 */
+  for (const [name, list] of categories) {
+    if (!list.length) continue;
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = "search-result other-category-row";
+    const text = document.createElement("span");
+    text.className = "other-category-name";
+    text.textContent = OTHER_CATEGORY_LABEL[name] || name;
+    const count = document.createElement("span");
+    count.className = "other-category-count";
+    count.textContent = `${list.length} ›`;
+    row.append(text, count);
+    row.addEventListener("click", () => {
+      otherBrowseCategory = name;
+      renderOtherBrowse();
+      searchResults.scrollTop = 0;
+    });
+    searchResults.appendChild(row);
+  }
+
+  songs
+    .filter(item => !item.info)
+    .sort((a, b) => zhCollator.compare(a.title, b.title))
+    .forEach(item => searchResults.appendChild(makeOtherSongButton(item)));
 
 }
 
@@ -2660,6 +2855,7 @@ function renderSearchResults(matches) {
 
   searchResults.innerHTML = "";
   searchResults.classList.remove("hidden");
+  searchResults.classList.remove("other-browse");
 
   const total = matches.length;
   const visibleMatches = matches.slice(0, 50);
@@ -2715,6 +2911,12 @@ function renderSearchResults(matches) {
       button.appendChild(top);
     } else {
       button.classList.add("search-result-other-song");
+      if (hymn.source && String(hymn.source).trim()) {
+        const sourceLine = document.createElement("div");
+        sourceLine.className = "other-row-source";
+        sourceLine.textContent = String(hymn.source).trim();
+        button.appendChild(sourceLine);
+      }
     }
 
     button.appendChild(title);
