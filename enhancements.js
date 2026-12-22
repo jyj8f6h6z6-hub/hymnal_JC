@@ -2440,7 +2440,7 @@ function setupLyricsSwipeV13() {
 function setupAppVersionV20(){
   let el=document.getElementById("appVersionBadge");
   if(!el){el=document.createElement("div");el.id="appVersionBadge";el.className="app-version-badge";document.body.appendChild(el);}
-  el.textContent="Hymnal JC · v2.11.0";
+  el.textContent="Hymnal JC · v2.11.1";
 }
 
 document.addEventListener("DOMContentLoaded",()=>{
@@ -2503,7 +2503,7 @@ const LYRICS_LINE_KEY = "hymnalLyricsLineHeight";
 const LYRICS_SPACING_KEY = "hymnalLyricsSpacingEm";   // 單位：百分之一字寬
 const LYRICS_SPACING_OLD_KEY = "hymnalLyricsSpacing";  // v2.8.0 的舊紀錄（已作廢）
 const LYRICS_SPACING_DEFAULT = 3.5;   // 現有字距（0.035 倍字寬），也是上限
-const LYRICS_SPACING_MIN = -10;       // 負值＝字與字重疊
+const LYRICS_SPACING_MIN = -20;       // 負值＝字與字重疊
 const LYRICS_GAP_KEY = "hymnalLyricsParaGap";
 const LYRICS_GAP_MIN = 0;
 const LYRICS_GAP_MAX = 2;
