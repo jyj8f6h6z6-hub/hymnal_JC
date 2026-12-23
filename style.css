@@ -3141,3 +3141,15 @@ body:not(.picker-pad) .hymn-card.other-song-reading .hymn-top .display-button {
 .search-results.other-browse .search-result-title,
 .search-results.other-browse .other-row-source { max-width: 100%; }
 .search-results.other-browse .other-category-row .other-category-name { min-width: 0; }
+
+
+/* =========================================================
+   v2.11.2｜數字鍵盤模式：其他詩歌頂端不再多一條空白列
+   其他詩歌沒有歌本列，但數字鍵盤模式的規則
+   （body.picker-pad .hymn-top #hymnBook）優先順序較高，
+   把空的歌本列撐出 36px 高，這裡補一條同級規則隱藏它。
+========================================================= */
+body.picker-pad .hymn-card.other-song-reading #hymnBook,
+body.picker-pad .hymn-card.other-song-reading .hymn-top #hymnBook {
+  display: none !important;
+}
