@@ -2046,13 +2046,11 @@ button, input { font-family: inherit; }
 .hymn-reading-page.is-settling{
   transition:transform 220ms cubic-bezier(.22,.72,.24,1)!important;
 }
+.brand-title-row{display:flex;align-items:baseline;gap:6px;}
 .app-version-badge{
-  position:fixed;right:max(8px,env(safe-area-inset-right));
-  bottom:max(8px,env(safe-area-inset-bottom));z-index:9999;
-  padding:4px 8px;border:1px solid var(--border-color);border-radius:999px;
-  background:var(--card-bg,#fff);color:var(--text-muted,currentColor);
-  font-size:11px;font-weight:700;line-height:1.2;opacity:.72;
-  pointer-events:none;user-select:none;-webkit-user-select:none;
+  color:var(--text-muted,currentColor);font-size:10px;font-weight:400;
+  line-height:1;opacity:.45;pointer-events:none;
+  user-select:none;-webkit-user-select:none;
 }
 @media(prefers-reduced-motion:reduce){
   .hymn-reading-page.is-settling{transition:none!important;}
@@ -2303,7 +2301,6 @@ body.other-songs-mode .number-section {
   .display-panel { animation: none; }
 }
 
-body.display-panel-open .app-version-badge { display: none; }
 
 .display-panel-head {
   display: flex;
@@ -2648,7 +2645,6 @@ body.picker-pad.reader-open.reader-closing #hymnCard {
   to { transform: translateY(100%); }
 }
 
-body.picker-pad.reader-open .app-version-badge { display: none; }
 
 /* 頂端列：左 ∨、中間歌本與歌名、右 Aa */
 body.picker-pad .hymn-top {

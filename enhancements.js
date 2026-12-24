@@ -2439,8 +2439,12 @@ function setupLyricsSwipeV13() {
 
 function setupAppVersionV20(){
   let el=document.getElementById("appVersionBadge");
-  if(!el){el=document.createElement("div");el.id="appVersionBadge";el.className="app-version-badge";document.body.appendChild(el);}
-  el.textContent="Hymnal JC · v2.12.0";
+  if(!el){
+    el=document.createElement("span");el.id="appVersionBadge";el.className="app-version-badge";
+    const h1=document.querySelector(".brand h1");
+    if(h1&&h1.parentNode)h1.parentNode.appendChild(el);else document.body.appendChild(el);
+  }
+  el.textContent="v2.12.1";
 }
 
 document.addEventListener("DOMContentLoaded",()=>{
