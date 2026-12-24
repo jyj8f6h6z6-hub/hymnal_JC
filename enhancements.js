@@ -2444,7 +2444,7 @@ function setupAppVersionV20(){
     const h1=document.querySelector(".brand h1");
     if(h1&&h1.parentNode)h1.parentNode.appendChild(el);else document.body.appendChild(el);
   }
-  el.textContent="v2.13.1";
+  el.textContent="v2.14.0";
 }
 
 document.addEventListener("DOMContentLoaded",()=>{
@@ -2660,7 +2660,7 @@ function buildDisplayPanel() {
   head.append(title, close);
   displayPanelEl.appendChild(head);
 
-  // v2.13.1：已取消滾輪模式，顯示設定不再有「選歌方式」。
+  // v2.14.0：已取消滾輪模式，顯示設定不再有「選歌方式」。
 
   const groups = [
     ["light", "淺色"],
@@ -3016,7 +3016,7 @@ function setupNumberPadV260() {
     };
   }
 
-  // v2.13.1：已取消滾輪模式。不論以前存了什麼，一律改成數字鍵盤。
+  // v2.14.0：已取消滾輪模式。不論以前存了什麼，一律改成數字鍵盤。
   setPickerMode("pad");
 }
 
@@ -3053,8 +3053,9 @@ function openReader() {
 function closeReader(options) {
   if (!readerOpen) return;
   readerOpen = false;
-  const instant = options && options.instant;
   const fromPop = options && options.fromPop;
+  // v2.14.0：返回手勢（fromPop）收起時不播動畫，避免和 iPhone 系統自己的手勢動畫重疊成滑兩次。
+  const instant = (options && options.instant) || fromPop;
 
   // 以按鈕收回時，同步移除多出來的歷史紀錄；返回手勢則已經由瀏覽器處理。
   if (!fromPop) {
@@ -3081,11 +3082,12 @@ function setupReaderV270() {
     readerCloseButtonEl = document.createElement("button");
     readerCloseButtonEl.type = "button";
     readerCloseButtonEl.className = "reader-close";
-    readerCloseButtonEl.setAttribute("aria-label", "收回，回到首頁");
-    readerCloseButtonEl.title = "收回";
+    readerCloseButtonEl.setAttribute("aria-label", "關閉歌詞，回到首頁");
+    readerCloseButtonEl.title = "關閉";
+    // v2.14.0：改為指向右邊的 ›，點下去歌詞頁往右退出。
     readerCloseButtonEl.innerHTML =
-      '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    // 點 ∨ 不要觸發標題列「回到歌詞開頭」的點擊。
+      '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    // 點 › 不要觸發標題列「回到歌詞開頭」的點擊。
     readerCloseButtonEl.addEventListener("click", event => {
       event.stopPropagation();
       closeReader();
@@ -3132,7 +3134,7 @@ document.addEventListener("DOMContentLoaded", setupReaderV270);
 
 
 /* =========================================================
-   v2.13.1｜搜尋列在頁首
+   v2.14.0｜搜尋列在頁首
    - 點進搜尋列（或搜尋框有字）：收起數字鍵盤，只留搜尋框、建議與結果。
    - 搜尋中出現大按鈕「改用數字選歌號」：清空搜尋、關掉建議、回到數字鍵盤。
 ========================================================= */

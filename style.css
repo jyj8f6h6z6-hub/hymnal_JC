@@ -3234,3 +3234,46 @@ body.suggest-open .search-summary {
   font-size: 16px;
   text-align: center;
 }
+
+
+/* =========================================================
+   v2.14.0｜歌詞頁：關閉鈕在右、設定在左；由右滑入、往右滑出
+========================================================= */
+@keyframes readerInRight {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes readerOutRight {
+  from { transform: translateX(0); opacity: 1; }
+  to { transform: translateX(100%); opacity: .55; }
+}
+
+body.picker-pad.reader-open #hymnCard {
+  animation: readerInRight 260ms cubic-bezier(.22,.72,.24,1);
+}
+
+body.picker-pad.reader-open.reader-closing #hymnCard {
+  animation: readerOutRight 220ms cubic-bezier(.4,0,.8,.4) forwards;
+}
+
+/* 一般詩歌（有歌本列）：設定在左、關閉在右（大小不變） */
+body.picker-pad .hymn-top .display-button {
+  right: auto;
+  left: 0;
+}
+
+body.picker-pad .hymn-top .reader-close {
+  left: auto;
+  right: 0;
+}
+
+/* 其他詩歌（同一橫列）：設定、歌名、關閉 */
+body.picker-pad .hymn-card.other-song-reading .hymn-top .display-button { order: 0; }
+body.picker-pad .hymn-card.other-song-reading .hymn-top > div:not(.hymn-number) { order: 1; flex: 1 1 auto; min-width: 0; }
+body.picker-pad .hymn-card.other-song-reading .hymn-top .reader-close { order: 2; }
+
+@media (prefers-reduced-motion: reduce) {
+  body.picker-pad.reader-open #hymnCard,
+  body.picker-pad.reader-open.reader-closing #hymnCard { animation: none; }
+}
