@@ -2444,7 +2444,7 @@ function setupAppVersionV20(){
     const h1=document.querySelector(".brand h1");
     if(h1&&h1.parentNode)h1.parentNode.appendChild(el);else document.body.appendChild(el);
   }
-  el.textContent="v2.12.1";
+  el.textContent="v2.13.0";
 }
 
 document.addEventListener("DOMContentLoaded",()=>{
@@ -2660,27 +2660,7 @@ function buildDisplayPanel() {
   head.append(title, close);
   displayPanelEl.appendChild(head);
 
-  // v2.6.0：選歌方式（滾輪／數字）
-  const modeRow = document.createElement("div");
-  modeRow.className = "display-mode-row";
-  const modeLabel = document.createElement("span");
-  modeLabel.textContent = "選歌方式";
-  const modeSwitch = document.createElement("div");
-  modeSwitch.className = "display-mode-switch";
-  [["wheel", "滾輪"], ["pad", "數字"]].forEach(([mode, text]) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "display-mode-btn";
-    btn.dataset.mode = mode;
-    btn.textContent = text;
-    btn.addEventListener("click", () => {
-      setPickerMode(mode);
-      refreshDisplayPanel();
-    });
-    modeSwitch.appendChild(btn);
-  });
-  modeRow.append(modeLabel, modeSwitch);
-  displayPanelEl.appendChild(modeRow);
+  // v2.13.0：已取消滾輪模式，顯示設定不再有「選歌方式」。
 
   const groups = [
     ["light", "淺色"],
@@ -3027,13 +3007,6 @@ function setupNumberPadV260() {
     if (key) padPress(key.dataset.key);
   });
 
-  if (pickerSwitchEl) {
-    pickerSwitchEl.addEventListener("click", () => {
-      setPickerMode(pickerMode === "pad" ? "wheel" : "pad");
-      if (typeof refreshDisplayPanel === "function" && displayPanelEl) refreshDisplayPanel();
-    });
-  }
-
   // 切換歌本時清空，因為原本輸入的歌號不再適用。
   if (typeof selectBook === "function") {
     const originalSelectBook = selectBook;
@@ -3043,18 +3016,8 @@ function setupNumberPadV260() {
     };
   }
 
-  // v2.9.0：預設改為數字鍵盤，所有人第一次載入都轉成數字鍵盤（只轉一次）；
-  // 之後使用者自己切回滾輪就維持滾輪。
-  let saved = "pad";
-  try {
-    if (!localStorage.getItem(PICKER_MIGRATE_KEY)) {
-      localStorage.setItem(PICKER_MIGRATE_KEY, "1");
-      localStorage.setItem(PICKER_MODE_KEY, "pad");
-    } else {
-      saved = localStorage.getItem(PICKER_MODE_KEY) || "pad";
-    }
-  } catch (error) { /* 忽略 */ }
-  setPickerMode(saved);
+  // v2.13.0：已取消滾輪模式。不論以前存了什麼，一律改成數字鍵盤。
+  setPickerMode("pad");
 }
 
 document.addEventListener("DOMContentLoaded", setupNumberPadV260);
@@ -3166,3 +3129,43 @@ function setupReaderV270() {
 }
 
 document.addEventListener("DOMContentLoaded", setupReaderV270);
+
+
+/* =========================================================
+   v2.13.0｜搜尋列在頁首
+   - 點進搜尋列（或搜尋框有字）：收起數字鍵盤，只留搜尋框、建議與結果。
+   - 搜尋中出現大按鈕「改用數字選歌號」：清空搜尋、關掉建議、回到數字鍵盤。
+========================================================= */
+function setupSearchModeV213() {
+  const input = document.getElementById("searchInput");
+  const button = document.getElementById("searchPadButton");
+  if (!input) return;
+
+  const sync = () => {
+    const active = document.activeElement === input || input.value.trim() !== "";
+    document.body.classList.toggle("search-active", active);
+  };
+
+  input.addEventListener("focus", sync);
+  input.addEventListener("input", sync);
+  // 失焦後稍等再判斷，避免按到大按鈕時，按鈕先消失而吃掉點擊。
+  input.addEventListener("blur", () => setTimeout(sync, 250));
+
+  const clearButton = document.getElementById("searchClear");
+  if (clearButton) clearButton.addEventListener("click", () => setTimeout(sync, 0));
+
+  if (button) {
+    button.addEventListener("click", () => {
+      input.value = "";
+      if (typeof closeSearchSuggest === "function") closeSearchSuggest();
+      if (typeof clearSearchResults === "function") clearSearchResults();
+      input.blur();
+      document.body.classList.remove("search-active");
+      window.scrollTo({ top: 0, behavior: "auto" });
+    });
+  }
+
+  sync();
+}
+
+document.addEventListener("DOMContentLoaded", setupSearchModeV213);

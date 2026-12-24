@@ -18,16 +18,8 @@
 
 <body>
   <script>
-    // v2.9.0：預設為數字鍵盤；及早套用，避免先閃出滾輪版面。
-    try {
-      var pickerSaved = localStorage.getItem("hymnalPickerMode");
-      var pickerMigrated = localStorage.getItem("hymnalPickerMigrated290");
-      if (!pickerMigrated || pickerSaved !== "wheel") {
-        document.body.classList.add("picker-pad");
-      }
-    } catch (error) {
-      document.body.classList.add("picker-pad");
-    }
+    // v2.13.0：已取消滾輪模式，一律使用數字鍵盤；及早套用，避免先閃出舊版面。
+    document.body.classList.add("picker-pad");
   </script>
   <div class="app">
 
@@ -57,6 +49,33 @@
       </button>
       </div>
     </header>
+
+    <section class="search-section search-top" aria-label="搜尋詩歌">
+      <div class="search-box">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+
+        <input
+          id="searchInput"
+          class="search-input"
+          type="search"
+          inputmode="search"
+          autocomplete="off"
+          placeholder="輸入歌號、歌名或歌詞搜尋"
+          aria-label="輸入歌號、歌名或歌詞搜尋"
+        >
+
+        <button
+          id="searchClear"
+          class="search-clear hidden"
+          type="button"
+          aria-label="清除搜尋"
+        >×</button>
+      </div>
+
+      <button id="searchPadButton" class="search-pad-button" type="button">
+        <span class="search-pad-icon" aria-hidden="true">▦</span>改用數字選歌號
+      </button>
+    </section>
 
     <section class="book-section" aria-label="選擇詩歌本">
       <div id="bookList" class="book-list"></div>
@@ -159,32 +178,9 @@
       </div>
 
       <div id="wheelHelp" class="wheel-help">上下滑動數字選歌</div>
-
-      <button id="pickerSwitch" class="picker-switch" type="button">改用滾輪選號</button>
     </section>
 
-    <section class="search-section" aria-label="搜尋詩歌">
-      <div class="search-box">
-        <span class="search-icon" aria-hidden="true">⌕</span>
-
-        <input
-          id="searchInput"
-          class="search-input"
-          type="search"
-          inputmode="search"
-          autocomplete="off"
-          placeholder="輸入歌號、歌名或歌詞搜尋"
-          aria-label="輸入歌號、歌名或歌詞搜尋"
-        >
-
-        <button
-          id="searchClear"
-          class="search-clear hidden"
-          type="button"
-          aria-label="清除搜尋"
-        >×</button>
-      </div>
-
+    <section class="search-section search-results-section" aria-label="搜尋結果">
       <div
         id="searchSummary"
         class="search-summary hidden"

@@ -2407,6 +2407,7 @@ function closeSearchSuggest() {
   }
   const section = searchInput && searchInput.closest(".search-section");
   if (section) section.classList.remove("suggest-open");
+  document.body.classList.remove("suggest-open");
 }
 
 function highlightSuggestRow() {
@@ -2508,6 +2509,7 @@ function renderSearchSuggest() {
   suggestBox.classList.remove("hidden");
   const section = searchInput.closest(".search-section");
   if (section) section.classList.add("suggest-open");
+  document.body.classList.add("suggest-open");
 
 }
 
@@ -2551,7 +2553,8 @@ function setupSearchSuggest() {
   suggestBox.setAttribute("role", "listbox");
   suggestBox.setAttribute("aria-label", "搜尋提示詞");
 
-  const box = searchInput.closest(".search-box");
+  // v2.13.0：建議清單放在「改用數字選歌號」大按鈕下面（沒有按鈕時放在搜尋框下面）。
+  const box = document.getElementById("searchPadButton") || searchInput.closest(".search-box");
   if (box && box.parentNode) {
     box.parentNode.insertBefore(suggestBox, box.nextSibling);
   } else {
@@ -2767,7 +2770,7 @@ function renderOtherBrowse() {
     const back = document.createElement("button");
     back.type = "button";
     back.className = "other-browse-back";
-    back.textContent = "‹ 其他詩歌";
+    back.textContent = "↩ 返回";
     back.addEventListener("click", () => {
       otherBrowseCategory = null;
       renderOtherBrowse();
@@ -2776,7 +2779,7 @@ function renderOtherBrowse() {
     const name = document.createElement("div");
     name.className = "other-browse-title";
     name.textContent = OTHER_CATEGORY_LABEL[otherBrowseCategory] || otherBrowseCategory;
-    header.append(back, name);
+    header.append(name, back);
     searchResults.appendChild(header);
 
     for (const item of list) {
