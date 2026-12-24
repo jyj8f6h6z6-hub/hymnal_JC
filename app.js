@@ -2169,10 +2169,17 @@ function buildSuggestIndex() {
 
   if (suggestIndex) return suggestIndex;
 
+  suggestIndex = buildSuggestIndexFrom(Array.isArray(hymns) ? hymns : []);
+
+  return suggestIndex;
+
+}
+
+// v2.12.0：可只針對一部分詩歌建立提示索引（第二組以後的詞語使用）。
+function buildSuggestIndexFrom(hymnList) {
+
   const clauseMap = new Map();      // key -> { n }
   const titleMap = new Map();       // key -> { text, n }
-
-  const hymnList = Array.isArray(hymns) ? hymns : [];
 
   hymnList.forEach((hymn, hymnIndex) => {
 
@@ -2216,16 +2223,50 @@ function buildSuggestIndex() {
 
   });
 
-  suggestIndex = {
+  return {
     clauses: Array.from(clauseMap, ([key, v]) => [key, v.n]),
     titles: Array.from(titleMap, ([key, v]) => [key, v.text, v.n])
   };
 
-  return suggestIndex;
+}
+
+/*
+  v2.12.0：第二組（含以後）詞語的提示範圍。
+  headKeywords 是前面已輸入的詞語；只有同時含有這些詞語的詩歌，
+  才會成為提示的來源，並計算每個提示剩下幾首。
+*/
+let scopedSuggestCache = { key: "", scope: null };
+
+function getScopedSuggestScope(headKeywords) {
+
+  const key = headKeywords.join("\u0001");
+  if (scopedSuggestCache.key === key && scopedSuggestCache.scope) {
+    return scopedSuggestCache.scope;
+  }
+
+  const counts = new Map();
+  for (const k of headKeywords) counts.set(k, (counts.get(k) || 0) + 1);
+
+  const texts = [];
+  const list = [];
+  for (const { hymn, searchableText } of getSearchIndex()) {
+    let ok = true;
+    for (const [k, need] of counts) {
+      if (countSearchOccurrences(searchableText, k) < need) { ok = false; break; }
+    }
+    if (ok) {
+      list.push(hymn);
+      texts.push(searchableText);
+    }
+  }
+
+  const scope = { hymns: list, texts, index: buildSuggestIndexFrom(list) };
+  scopedSuggestCache = { key, scope };
+  return scope;
 
 }
 
-function getSuggestions(token) {
+function getSuggestions(token, headKeywords) {
 
   const q = normalizeSearchText(token);
 
@@ -2233,7 +2274,12 @@ function getSuggestions(token) {
   if (/^\d+$/.test(q)) return [];
   if (!CJK_PATTERN.test(q) && q.length < 2) return [];
 
-  const index = buildSuggestIndex();
+  const scoped = headKeywords && headKeywords.length > 0
+    ? getScopedSuggestScope(headKeywords)
+    : null;
+  if (scoped && scoped.hymns.length === 0) return [];
+
+  const index = scoped ? scoped.index : buildSuggestIndex();
   const out = [];
   const used = new Set();
 
@@ -2276,7 +2322,7 @@ function getSuggestions(token) {
       }
     }
 
-    const minCount = q.length >= 2 ? 2 : 3;
+    const minCount = scoped ? 1 : (q.length >= 2 ? 2 : 3);
 
     // 若較長的詞出現次數與較短的差不多，只留較長者，避免「神的」「神的愛」重複。
     // 結尾是「的、了、是…」這類虛字的片段不像詞語，先排除。
@@ -2322,6 +2368,19 @@ function getSuggestions(token) {
   );
   for (const hit of clauseHits.slice(0, SUGGEST_MAX_CLAUSES)) {
     out.push({ type: "clause", label: "短句", text: hit.key });
+  }
+
+  // 第二組以後：算出每個提示在「已含前面詞語的詩歌」中剩下幾首。
+  if (scoped) {
+    for (const item of out) {
+      if (item.type === "title") continue;
+      const key = normalizeSearchText(item.text);
+      let n = 0;
+      for (const t of scoped.texts) {
+        if (t.includes(key)) n++;
+      }
+      item.count = n;
+    }
   }
 
   return out;
@@ -2376,9 +2435,13 @@ function renderSearchSuggest() {
 
   if (!suggestBox) return;
 
-  const { token } = getSuggestToken();
+  const { head, token } = getSuggestToken();
   suggestToken = token;
-  suggestItems = getSuggestions(token);
+  const headKeywords = head
+    .split(/\s+/)
+    .map(normalizeSearchText)
+    .filter(Boolean);
+  suggestItems = getSuggestions(token, headKeywords);
 
   if (suggestItems.length === 0) {
     closeSearchSuggest();
@@ -2429,6 +2492,14 @@ function renderSearchSuggest() {
 
     row.appendChild(tag);
     row.appendChild(text);
+
+    if (typeof item.count === "number") {
+      const count = document.createElement("span");
+      count.className = "search-suggest-count";
+      count.textContent = `${item.count} 首`;
+      row.appendChild(count);
+    }
+
     row.addEventListener("click", () => applySuggestion(item));
     suggestBox.appendChild(row);
 
@@ -2743,6 +2814,17 @@ function renderOtherBrowse() {
 }
 
 
+// v2.12.0：判斷所有關鍵字是否出現在同一行歌詞中。
+function keywordsInSameLine(hymn, keywords) {
+  const lines = String(hymn.lyrics || "").split(/\r?\n/);
+  for (const line of lines) {
+    const text = normalizeSearchText(line);
+    if (!text) continue;
+    if (keywords.every(keyword => text.includes(keyword))) return true;
+  }
+  return false;
+}
+
 function runSearch(rawQuery) {
 
   const query = String(rawQuery || "").trim();
@@ -2829,7 +2911,16 @@ function runSearch(rawQuery) {
         keyword => title.includes(keyword)
       );
 
-      score = allInTitle ? 5 : 6;
+      if (allInTitle) {
+        score = 5;
+      }
+      else if (keywords.length > 1 && keywordsInSameLine(hymn, keywords)) {
+        // v2.12.0：多個詞語出現在同一句歌詞者，排在分散各處者之前。
+        score = 6;
+      }
+      else {
+        score = 7;
+      }
     }
     else {
       continue;
