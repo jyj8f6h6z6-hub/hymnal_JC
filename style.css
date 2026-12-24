@@ -3277,3 +3277,41 @@ body.picker-pad .hymn-card.other-song-reading .hymn-top .reader-close { order: 2
   body.picker-pad.reader-open #hymnCard,
   body.picker-pad.reader-open.reader-closing #hymnCard { animation: none; }
 }
+
+
+/* =========================================================
+   v2.14.1｜「搜尋」列做成醒目的按鈕；建議開啟時結果外框一併隱藏
+========================================================= */
+.search-suggest-item.search-suggest-all {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 14px;
+  border-radius: 10px 10px 0 0;
+  border-bottom: 1px solid var(--divider-color);
+  background: var(--button-bg);
+  color: var(--text-main);
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.search-suggest-all .search-suggest-all-icon {
+  flex: 0 0 auto;
+}
+
+.search-suggest-all .search-suggest-text {
+  flex: 1 1 auto;
+  font-weight: 800;
+}
+
+.search-suggest-all .search-suggest-all-go {
+  flex: 0 0 auto;
+  margin-left: auto;
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+body.suggest-open .search-section.search-results-section {
+  display: none;
+}

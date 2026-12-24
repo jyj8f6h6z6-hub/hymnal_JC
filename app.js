@@ -2432,6 +2432,31 @@ function showAllResultsFromSuggest() {
   runSearch(searchInput.value);
 }
 
+// v2.14.1：目前輸入的全部詞語（空白分隔），有幾首詩歌同時含有。
+function countFullQueryMatches(rawQuery) {
+
+  const keywords = String(rawQuery || "")
+    .trim()
+    .split(/\s+/)
+    .map(normalizeSearchText)
+    .filter(Boolean);
+  if (keywords.length === 0) return 0;
+
+  const counts = new Map();
+  for (const k of keywords) counts.set(k, (counts.get(k) || 0) + 1);
+
+  let n = 0;
+  for (const { searchableText } of getSearchIndex()) {
+    let ok = true;
+    for (const [k, need] of counts) {
+      if (countSearchOccurrences(searchableText, k) < need) { ok = false; break; }
+    }
+    if (ok) n++;
+  }
+  return n;
+
+}
+
 function renderSearchSuggest() {
 
   if (!suggestBox) return;
@@ -2457,8 +2482,15 @@ function renderSearchSuggest() {
   all.type = "button";
   all.className = "search-suggest-item search-suggest-all";
   all.setAttribute("role", "option");
-  all.innerHTML = '<span class="search-suggest-tag">搜尋</span><span class="search-suggest-text"></span>';
-  all.querySelector(".search-suggest-text").textContent = `查看「${searchInput.value.trim()}」的全部結果`;
+  // v2.14.1：改成醒目的按鈕列——放大鏡、搜尋字串、共幾首、箭頭。
+  all.innerHTML =
+    '<svg class="search-suggest-all-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">' +
+    '<circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/>' +
+    '<path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>' +
+    '<span class="search-suggest-text"></span>' +
+    '<span class="search-suggest-all-go"></span>';
+  all.querySelector(".search-suggest-text").textContent = `搜尋「${searchInput.value.trim()}」`;
+  all.querySelector(".search-suggest-all-go").textContent = `共 ${countFullQueryMatches(searchInput.value)} 首 ›`;
   all.addEventListener("click", showAllResultsFromSuggest);
   suggestBox.appendChild(all);
 
