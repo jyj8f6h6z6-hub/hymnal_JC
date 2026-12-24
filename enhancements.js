@@ -2444,7 +2444,7 @@ function setupAppVersionV20(){
     const h1=document.querySelector(".brand h1");
     if(h1&&h1.parentNode)h1.parentNode.appendChild(el);else document.body.appendChild(el);
   }
-  el.textContent="v2.13.0";
+  el.textContent="v2.13.1";
 }
 
 document.addEventListener("DOMContentLoaded",()=>{
@@ -2660,7 +2660,7 @@ function buildDisplayPanel() {
   head.append(title, close);
   displayPanelEl.appendChild(head);
 
-  // v2.13.0：已取消滾輪模式，顯示設定不再有「選歌方式」。
+  // v2.13.1：已取消滾輪模式，顯示設定不再有「選歌方式」。
 
   const groups = [
     ["light", "淺色"],
@@ -3016,7 +3016,7 @@ function setupNumberPadV260() {
     };
   }
 
-  // v2.13.0：已取消滾輪模式。不論以前存了什麼，一律改成數字鍵盤。
+  // v2.13.1：已取消滾輪模式。不論以前存了什麼，一律改成數字鍵盤。
   setPickerMode("pad");
 }
 
@@ -3132,7 +3132,7 @@ document.addEventListener("DOMContentLoaded", setupReaderV270);
 
 
 /* =========================================================
-   v2.13.0｜搜尋列在頁首
+   v2.13.1｜搜尋列在頁首
    - 點進搜尋列（或搜尋框有字）：收起數字鍵盤，只留搜尋框、建議與結果。
    - 搜尋中出現大按鈕「改用數字選歌號」：清空搜尋、關掉建議、回到數字鍵盤。
 ========================================================= */

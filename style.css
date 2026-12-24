@@ -3194,9 +3194,10 @@ body.picker-pad .hymn-card.other-song-reading .hymn-top #hymnBook {
 .search-pad-button:active { opacity: .8; }
 
 .search-pad-icon {
-  margin-right: 8px;
-  font-size: 22px;
-  vertical-align: -2px;
+  width: 22px;
+  height: 22px;
+  margin-right: 10px;
+  vertical-align: -4px;
 }
 
 /* 搜尋中：收起數字鍵盤，顯示大按鈕（其他詩歌本來就沒有鍵盤，不需要按鈕） */
