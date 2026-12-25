@@ -2909,6 +2909,14 @@ function runSearch(rawQuery) {
 
   for (const { hymn, title, lyrics, searchableText, code } of getSearchIndex()) {
 
+    // v2.15.0：只輸入純數字時，只比對歌號（歌名、歌詞不比對）。
+    if (numericQuery !== null) {
+      if (Number(hymn.book) !== 7 && code === numericQuery) {
+        matches.push({ hymn, score: 0 });
+      }
+      continue;
+    }
+
     /*
       標題與歌詞合併後做 AND 搜尋。
       這樣關鍵字可以一個在標題、一個在歌詞，

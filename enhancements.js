@@ -2444,7 +2444,7 @@ function setupAppVersionV20(){
     const h1=document.querySelector(".brand h1");
     if(h1&&h1.parentNode)h1.parentNode.appendChild(el);else document.body.appendChild(el);
   }
-  el.textContent="v2.14.1";
+  el.textContent="v2.15.0";
 }
 
 document.addEventListener("DOMContentLoaded",()=>{
@@ -2930,6 +2930,86 @@ function renderPadFloat() {
   padFloatEl.classList.remove("is-invalid");
   padFloatEl.classList.toggle("is-empty", !padDigits);
   padFloatEl.textContent = padDigits || "—";
+  renderPadMatches();
+}
+
+/*
+  v2.15.0｜輸入歌號時，列出所有歌本中同號的詩歌。
+  - 目前選的歌本排第一、醒目；其他歌本排在後面、顏色較淡。
+  - 點任一列直接開啟；✓ 開啟第一列（選的歌本）。
+  - 歌本 7（其他詩歌）沒有對外歌號，不列入。
+*/
+function getPadMatches() {
+  const code = Number(padDigits);
+  const out = [];
+  if (!padDigits || !Number.isFinite(code)) return out;
+  const books = (typeof BOOKS !== "undefined" ? BOOKS : []).filter(b => Number(b.id) !== 7);
+  const ordered = books.slice().sort((x, y) => {
+    const xs = Number(x.id) === Number(selectedBook) ? 0 : 1;
+    const ys = Number(y.id) === Number(selectedBook) ? 0 : 1;
+    return xs - ys || Number(x.id) - Number(y.id);
+  });
+  for (const book of ordered) {
+    const hymn = findHymn(book.id, code);
+    const isSelected = Number(book.id) === Number(selectedBook);
+    if (hymn) out.push({ book, hymn, isSelected });
+    else if (isSelected) out.push({ book, hymn: null, isSelected: true });
+  }
+  return out;
+}
+
+function renderPadMatches() {
+  const box = document.getElementById("padMatches");
+  if (!box) return;
+  box.innerHTML = "";
+
+  if (!padDigits) {
+    box.classList.add("is-empty");
+    box.textContent = "輸入歌號後，這裡會列出各歌本同號的詩歌";
+    return;
+  }
+  box.classList.remove("is-empty");
+
+  const rows = getPadMatches();
+  const anyFound = rows.some(r => r.hymn);
+  if (!anyFound) {
+    const none = document.createElement("div");
+    none.className = "pad-match-none-all";
+    none.textContent = `所有歌本都沒有第 ${Number(padDigits)} 首`;
+    box.appendChild(none);
+    return;
+  }
+
+  for (const r of rows) {
+    const row = document.createElement(r.hymn ? "button" : "div");
+    if (r.hymn) row.type = "button";
+    row.className = "pad-match" + (r.isSelected ? " pad-match-sel" : "") + (r.hymn ? "" : " pad-match-none");
+
+    const tag = document.createElement("span");
+    tag.className = "pad-match-tag";
+    tag.textContent = r.book.name;
+    row.appendChild(tag);
+
+    const text = document.createElement("span");
+    text.className = "pad-match-title";
+    text.textContent = r.hymn ? r.hymn.title : `沒有第 ${Number(padDigits)} 首`;
+    row.appendChild(text);
+
+    if (r.hymn && r.isSelected) {
+      const go = document.createElement("span");
+      go.className = "pad-match-go";
+      go.textContent = "✓ 開啟";
+      row.appendChild(go);
+    }
+
+    if (r.hymn) {
+      row.addEventListener("click", () => {
+        openSearchResult(r.hymn);
+        clearPad();
+      });
+    }
+    box.appendChild(row);
+  }
 }
 
 function clearPad() {
@@ -2945,7 +3025,12 @@ function padPress(key) {
 
   if (key === "confirm") {
     if (!padDigits) return;
-    const hymn = findHymn(selectedBook, Number(padDigits));
+    let hymn = findHymn(selectedBook, Number(padDigits));
+    if (!hymn) {
+      // v2.15.0：選的歌本沒有這個號碼時，若只有一本有，就開那一本；有多本則請使用者點一列。
+      const others = getPadMatches().filter(r => r.hymn);
+      if (others.length === 1) hymn = others[0].hymn;
+    }
     if (!hymn) {
       // 不存在：警示色、不開歌、不清空（重新觸發抖動動畫）
       padFloatEl.classList.remove("is-invalid");
