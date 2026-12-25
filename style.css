@@ -2495,8 +2495,8 @@ body.picker-pad .pad-panel {
   grid-template-columns: repeat(4, 1fr);
   grid-template-rows: repeat(3, 1fr);
   gap: 6px;
-  height: clamp(196px, calc(100vh - 600px), 360px);
-  height: clamp(196px, calc(100dvh - 600px), 360px);
+  height: clamp(196px, calc(100vh - 530px), 360px);
+  height: clamp(196px, calc(100dvh - 530px), 360px);
   max-width: 520px;
   margin: 2px auto 0;
   padding: 6px 4px;
@@ -3421,3 +3421,52 @@ body.picker-pad .pad-matches.is-empty {
 }
 
 .pad-match-none { cursor: default; font-weight: 700; }
+
+
+/* =========================================================
+   v2.16.0｜數字鍵盤加入放大鏡；首頁不再顯示搜尋欄
+   - 左 3 欄為 1～9（3×3，每顆佔 4 列），右欄 4 顆鍵（放大鏡、C、0、✓，每顆佔 3 列）。
+========================================================= */
+body.picker-pad .pad-panel {
+  grid-template-rows: repeat(12, 1fr);
+}
+
+body.picker-pad .pad-key[data-key="7"] { grid-area: 1 / 1 / 5 / 2; }
+body.picker-pad .pad-key[data-key="8"] { grid-area: 1 / 2 / 5 / 3; }
+body.picker-pad .pad-key[data-key="9"] { grid-area: 1 / 3 / 5 / 4; }
+body.picker-pad .pad-key[data-key="4"] { grid-area: 5 / 1 / 9 / 2; }
+body.picker-pad .pad-key[data-key="5"] { grid-area: 5 / 2 / 9 / 3; }
+body.picker-pad .pad-key[data-key="6"] { grid-area: 5 / 3 / 9 / 4; }
+body.picker-pad .pad-key[data-key="1"] { grid-area: 9 / 1 / 13 / 2; }
+body.picker-pad .pad-key[data-key="2"] { grid-area: 9 / 2 / 13 / 3; }
+body.picker-pad .pad-key[data-key="3"] { grid-area: 9 / 3 / 13 / 4; }
+
+body.picker-pad .pad-key[data-key="search"]  { grid-area: 1 / 4 / 4 / 5; }
+body.picker-pad .pad-key[data-key="clear"]   { grid-area: 4 / 4 / 7 / 5; }
+body.picker-pad .pad-key[data-key="0"]       { grid-area: 7 / 4 / 10 / 5; }
+body.picker-pad .pad-key[data-key="confirm"] { grid-area: 10 / 4 / 13 / 5; }
+
+.pad-key-search {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: var(--soft-bg);
+  color: var(--text-main);
+}
+
+.pad-key-search svg { display: block; }
+
+/* 搜尋欄平常收起；按放大鏡才出現。其他詩歌沒有數字鍵盤，搜尋欄一直顯示。 */
+body.picker-pad:not(.search-open):not(.other-songs-mode) .search-section.search-top {
+  display: none;
+}
+
+/* 搜尋中（按過放大鏡）：收起數字鍵盤，顯示「數字選歌」大按鈕 */
+body.search-open .number-section {
+  display: none !important;
+}
+
+body.search-open:not(.other-songs-mode) .search-pad-button {
+  display: block;
+}

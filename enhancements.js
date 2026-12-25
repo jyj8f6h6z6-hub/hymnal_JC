@@ -2444,7 +2444,7 @@ function setupAppVersionV20(){
     const h1=document.querySelector(".brand h1");
     if(h1&&h1.parentNode)h1.parentNode.appendChild(el);else document.body.appendChild(el);
   }
-  el.textContent="v2.15.0";
+  el.textContent="v2.16.0";
 }
 
 document.addEventListener("DOMContentLoaded",()=>{
@@ -3018,6 +3018,12 @@ function clearPad() {
 }
 
 function padPress(key) {
+  if (key === "search") {
+    // v2.16.0：按放大鏡，才跳出搜尋欄並叫出手機鍵盤。
+    if (typeof openSearchModeV216 === "function") openSearchModeV216();
+    return;
+  }
+
   if (key === "clear") {
     clearPad();
     return;
@@ -3097,6 +3103,10 @@ function setupNumberPadV260() {
     const originalSelectBook = selectBook;
     selectBook = function () {
       clearPad();
+      // v2.16.0：搜尋中改選歌本，視為要回到選歌，結束搜尋模式。
+      if (document.body.classList.contains("search-open") && typeof closeSearchModeV216 === "function") {
+        closeSearchModeV216();
+      }
       return originalSelectBook.apply(this, arguments);
     };
   }
@@ -3223,6 +3233,9 @@ document.addEventListener("DOMContentLoaded", setupReaderV270);
    - 點進搜尋列（或搜尋框有字）：收起數字鍵盤，只留搜尋框、建議與結果。
    - 搜尋中出現大按鈕「改用數字選歌號」：清空搜尋、關掉建議、回到數字鍵盤。
 ========================================================= */
+let openSearchModeV216 = null;
+let closeSearchModeV216 = null;
+
 function setupSearchModeV213() {
   const input = document.getElementById("searchInput");
   const button = document.getElementById("searchPadButton");
@@ -3241,16 +3254,25 @@ function setupSearchModeV213() {
   const clearButton = document.getElementById("searchClear");
   if (clearButton) clearButton.addEventListener("click", () => setTimeout(sync, 0));
 
-  if (button) {
-    button.addEventListener("click", () => {
-      input.value = "";
-      if (typeof closeSearchSuggest === "function") closeSearchSuggest();
-      if (typeof clearSearchResults === "function") clearSearchResults();
-      input.blur();
-      document.body.classList.remove("search-active");
-      window.scrollTo({ top: 0, behavior: "auto" });
-    });
-  }
+  const closeSearchMode = () => {
+    input.value = "";
+    if (typeof closeSearchSuggest === "function") closeSearchSuggest();
+    if (typeof clearSearchResults === "function") clearSearchResults();
+    input.blur();
+    document.body.classList.remove("search-active", "search-open");
+    window.scrollTo({ top: 0, behavior: "auto" });
+  };
+  closeSearchModeV216 = closeSearchMode;
+
+  openSearchModeV216 = () => {
+    document.body.classList.add("search-open");
+    // 必須在點擊的同一個動作裡 focus，iPhone 才會叫出鍵盤。
+    input.focus();
+    sync();
+    window.scrollTo({ top: 0, behavior: "auto" });
+  };
+
+  if (button) button.addEventListener("click", closeSearchMode);
 
   sync();
 }
